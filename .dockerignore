@@ -1,0 +1,15 @@
+__pycache__
+*.pyc
+*.pyo
+venv/
+.venv/
+.env
+.git/
+.vscode/
+.agents/
+scratch/
+*.log
+*.docx
+*.mp4
+index_err.txt
+index_log.txt

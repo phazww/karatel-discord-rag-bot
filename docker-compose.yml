@@ -1,0 +1,66 @@
+services:
+  bot:
+    build: .
+    container_name: karatel-bot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      EMBEDDING_API_URL: http://embedding:8080/embed
+      EMBEDDING_DIM: "1024"
+      POSTGRES_HOST: db
+    ports:
+      - "8088:8088"    # Robokassa webhook
+    depends_on:
+      db:
+        condition: service_healthy
+      embedding:
+        condition: service_healthy
+    networks:
+      - karatel_net
+
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: karatel-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-karatel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-karatel}
+      POSTGRES_DB: ${POSTGRES_DB:-karatel_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-karatel}"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    command: >
+      postgres
+      -c shared_buffers=256MB
+      -c work_mem=16MB
+      -c maintenance_work_mem=64MB
+    networks:
+      - karatel_net
+
+  embedding:
+    build: ./docker/embedding
+    container_name: karatel-embedding
+    restart: unless-stopped
+    environment:
+      EMBEDDING_MODEL: BAAI/bge-m3
+      USE_8BIT: "true"
+    mem_limit: 4g
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 300s
+    networks:
+      - karatel_net
+
+volumes:
+  pgdata:
+
+networks:
+  karatel_net:
+    driver: bridge

@@ -1,0 +1,39 @@
+# Секреты и конфиги
+.env
+.env.server
+
+# Логи и временные файлы
+*.log
+index_log.txt
+index_err.txt
+__pycache__/
+.vscode/
+.agents/
+venv/
+
+# Личные данные и дампы чатов (чтобы не слить переписки пользователей)
+chat.txt
+tickets.txt
+custom_urls.json
+
+# Документы ТЗ и медиа-файлы
+*.docx
+*.docx.resolved
+*.mp4
+*.gif
+logo.png
+
+# SQL дампы и базы данных
+*.sql
+*.db
+*.sqlite
+
+# Дополнительно
+scratch/
+*_text.txt
+tz_new_extracted.txt
+scratch_search.txt
+
+# Системные файлы
+.DS_Store
+Thumbs.db
